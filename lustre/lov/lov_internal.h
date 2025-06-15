@@ -297,6 +297,8 @@ int lov_process_config_base(struct obd_device *obd, struct lustre_cfg *lcfg,
 int lov_del_target(struct obd_device *obd, u32 index,
 		   struct obd_uuid *uuidp, int gen);
 
+extern struct obd_ops lov_obd_ops;
+
 /* lov_pack.c */
 ssize_t lov_lsm_pack(const struct lov_stripe_md *lsm, void *buf,
 		     size_t buf_size);

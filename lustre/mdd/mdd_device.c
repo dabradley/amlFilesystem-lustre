@@ -2352,6 +2352,7 @@ static struct lu_device_type mdd_device_type = {
 	.ldt_tags     = LU_DEVICE_MD,
 	.ldt_name     = LUSTRE_MDD_NAME,
 	.ldt_ops      = &mdd_device_type_ops,
+	.ldt_obd_ops  = &mdd_obd_device_ops,
 	.ldt_ctx_tags = LCT_MD_THREAD
 };
 
@@ -2418,8 +2419,7 @@ static int __init mdd_init(void)
 	changelog_orig_logops = llog_common_cat_ops;
 	changelog_orig_logops.lop_write_rec = mdd_changelog_write_rec;
 
-	rc = class_register_type(&mdd_obd_device_ops, NULL, false,
-				 LUSTRE_MDD_NAME, &mdd_device_type);
+	rc = class_register_type(&mdd_device_type);
 	if (rc)
 		lu_kmem_fini(mdd_caches);
 	return rc;
@@ -2427,7 +2427,7 @@ static int __init mdd_init(void)
 
 static void __exit mdd_exit(void)
 {
-	class_unregister_type(LUSTRE_MDD_NAME);
+	class_unregister_type(&mdd_device_type);
 	lu_kmem_fini(mdd_caches);
 }
 

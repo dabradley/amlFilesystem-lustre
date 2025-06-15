@@ -1594,18 +1594,19 @@ static const struct lu_device_type_operations osd_device_type_ops = {
 	.ldto_device_fini	= osd_device_fini
 };
 
-static struct lu_device_type osd_device_type = {
-	.ldt_tags     = LU_DEVICE_DT,
-	.ldt_name     = LUSTRE_OSD_ZFS_NAME,
-	.ldt_ops      = &osd_device_type_ops,
-	.ldt_ctx_tags = LCT_LOCAL
-};
-
-
 static const struct obd_ops osd_obd_device_ops = {
 	.o_owner       = THIS_MODULE,
 	.o_connect	= osd_obd_connect,
 	.o_disconnect	= osd_obd_disconnect,
+};
+
+static struct lu_device_type osd_device_type = {
+	.ldt_tags     = LU_DEVICE_DT,
+	.ldt_name     = LUSTRE_OSD_ZFS_NAME,
+	.ldt_ops      = &osd_device_type_ops,
+	.ldt_obd_ops  = &osd_obd_device_ops,
+	.ldt_enable_proc = true,
+	.ldt_ctx_tags = LCT_LOCAL
 };
 
 static int __init osd_init(void)
@@ -1624,8 +1625,7 @@ static int __init osd_init(void)
 	if (rc)
 		return rc;
 
-	rc = class_register_type(&osd_obd_device_ops, NULL, true,
-				 LUSTRE_OSD_ZFS_NAME, &osd_device_type);
+	rc = class_register_type(&osd_device_type);
 	if (rc)
 		lu_kmem_fini(osd_caches);
 	return rc;
@@ -1633,7 +1633,7 @@ static int __init osd_init(void)
 
 static void __exit osd_exit(void)
 {
-	class_unregister_type(LUSTRE_OSD_ZFS_NAME);
+	class_unregister_type(&osd_device_type);
 	lu_kmem_fini(osd_caches);
 }
 

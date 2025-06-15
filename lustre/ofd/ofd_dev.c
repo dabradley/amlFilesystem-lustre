@@ -3369,6 +3369,8 @@ static struct lu_device_type ofd_device_type = {
 	.ldt_tags	= LU_DEVICE_DT,
 	.ldt_name	= LUSTRE_OST_NAME,
 	.ldt_ops	= &ofd_device_type_ops,
+	.ldt_obd_ops    = &ofd_obd_ops,
+	.ldt_enable_proc = true,
 	.ldt_ctx_tags	= LCT_DT_THREAD
 };
 
@@ -3401,8 +3403,7 @@ static int __init ofd_init(void)
 	if (rc)
 		goto out_oss_fini;
 
-	rc = class_register_type(&ofd_obd_ops, NULL, true,
-				 LUSTRE_OST_NAME, &ofd_device_type);
+	rc = class_register_type(&ofd_device_type);
 	if (rc)
 		goto out_ofd_access_log;
 
@@ -3426,7 +3427,7 @@ out_caches:
  */
 static void __exit ofd_exit(void)
 {
-	class_unregister_type(LUSTRE_OST_NAME);
+	class_unregister_type(&ofd_device_type);
 	ofd_access_log_module_exit();
 	oss_mod_exit();
 	lu_kmem_fini(ofd_caches);

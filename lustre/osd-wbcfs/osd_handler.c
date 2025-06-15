@@ -563,13 +563,6 @@ static const struct lu_device_type_operations osd_device_type_ops = {
 	.ldto_device_fini	= osd_device_fini
 };
 
-static struct lu_device_type osd_device_type = {
-	.ldt_tags	= LU_DEVICE_DT,
-	.ldt_name	= LUSTRE_OSD_WBCFS_NAME,
-	.ldt_ops	= &osd_device_type_ops,
-	.ldt_ctx_tags	= LCT_LOCAL
-};
-
 /* We use exports to track all osd users. */
 static int osd_obd_connect(const struct lu_env *env, struct obd_export **exp,
 			   struct obd_device *obd, struct obd_uuid *cluuid,
@@ -630,6 +623,15 @@ static const struct obd_ops osd_obd_device_ops = {
 	.o_health_check = osd_health_check,
 };
 
+static struct lu_device_type osd_device_type = {
+	.ldt_tags	= LU_DEVICE_DT,
+	.ldt_name	= LUSTRE_OSD_WBCFS_NAME,
+	.ldt_ops	= &osd_device_type_ops,
+	.ldt_obd_ops    = &osd_obd_device_ops,
+	.ldt_enable_proc = true,
+	.ldt_ctx_tags	= LCT_LOCAL
+};
+
 static int __init osd_init(void)
 {
 	int rc;
@@ -646,8 +648,7 @@ static int __init osd_init(void)
 	if (rc)
 		GOTO(out_kmem, rc);
 
-	rc = class_register_type(&osd_obd_device_ops, NULL, true,
-				 LUSTRE_OSD_WBCFS_NAME, &osd_device_type);
+	rc = class_register_type(&osd_device_type);
 	if (rc)
 		GOTO(out_memfs, rc);
 
@@ -671,7 +672,7 @@ out_kmem:
 static void __exit osd_exit(void)
 {
 	cancel_work_sync(&flush_fput);
-	class_unregister_type(LUSTRE_OSD_WBCFS_NAME);
+	class_unregister_type(&osd_device_type);
 	memfs_fini();
 	lu_kmem_fini(wbcfs_caches);
 }
