@@ -127,14 +127,21 @@ static struct lov_lock *lov_lock_sub_init(const struct lu_env *env,
 
 	nr = 0;
 	lov_foreach_io_layout(index, lio, &ext) {
-		struct lov_layout_raid0 *r0 = lov_r0(lov, index);
+		struct lov_layout_raid0 *r0;
 
+		if (lsm_entry_is_parity(lov->lo_lsm, index))
+			continue;
+
+		r0 = lov_r0(lov, index);
 		for (i = 0; i < r0->lo_nr; i++) {
-			if (likely(r0->lo_sub[i])) {/* spare layout */
-				if (lov_stripe_intersects(lov->lo_lsm, index, i, &ext, &start, &end) ||
-				    (is_trunc && i == lio->lis_trunc_stripe_index[index]))
-					nr++;
-			}
+			if (!unlikely(r0->lo_sub[i]))
+				continue;
+
+			/* spare layout */
+			if (lov_stripe_intersects(lov->lo_lsm, index, i, &ext,
+						  &start, &end) ||
+			    (is_trunc && i == lio->lis_trunc_stripe_index[index]))
+				nr++;
 		}
 	}
 	/**
@@ -150,8 +157,12 @@ static struct lov_lock *lov_lock_sub_init(const struct lu_env *env,
 	lovlck->lls_nr = nr;
 	nr = 0;
 	lov_foreach_io_layout(index, lov_env_io(env), &ext) {
-		struct lov_layout_raid0 *r0 = lov_r0(lov, index);
+		struct lov_layout_raid0 *r0;
 
+		if (lsm_entry_is_parity(lov->lo_lsm, index))
+			continue;
+
+		r0 = lov_r0(lov, index);
 		for (i = 0; i < r0->lo_nr; ++i) {
 			struct lov_lock_sub *lls;
 			struct cl_lock_descr *descr;

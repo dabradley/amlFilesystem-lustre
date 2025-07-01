@@ -387,7 +387,7 @@ static int client_common_fill_super(struct super_block *sb, char *md, char *dt)
 	data->ocd_connect_flags2 = OBD_CONNECT2_DIR_MIGRATE |
 				   OBD_CONNECT2_SUM_STATFS |
 				   OBD_CONNECT2_OVERSTRIPING |
-				   OBD_CONNECT2_FLR |
+				   OBD_CONNECT2_FLR | OBD_CONNECT2_FLR_EC |
 				   OBD_CONNECT2_LOCK_CONVERT |
 				   OBD_CONNECT2_ARCHIVE_ID_ARRAY |
 				   OBD_CONNECT2_INC_XID |
@@ -448,6 +448,7 @@ static int client_common_fill_super(struct super_block *sb, char *md, char *dt)
 #if defined(CONFIG_SECURITY)
 	data->ocd_connect_flags2 |= OBD_CONNECT2_SELINUX_POLICY;
 #endif
+	data->ocd_connect_flags2 |= OBD_CONNECT2_FLR_EC;
 
 	data->ocd_brw_size = MD_MAX_BRW_SIZE;
 
